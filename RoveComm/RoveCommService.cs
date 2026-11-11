@@ -147,8 +147,13 @@ public class RoveCommService : IHostedService
     /// <returns>True if the packet was sent successfully.</returns>
     public bool Send<T>(int dataId, IEnumerable<T> data, string ip, int port, bool reliable = false)
     {
-        if (_newRoveCommServiceIp != "")
+        if (!string.IsNullOrEmpty(_newRoveCommServiceIp))
         {
+            if (_newRoveCommServicePort is < 1 or > 65535)
+            {
+                throw new ArgumentOutOfRangeException(nameof(_newRoveCommServicePort), "The configured RoveComm port must be between 1 and 65535.");
+            }
+
             ip = _newRoveCommServiceIp;
             port = _newRoveCommServicePort;
         }
@@ -157,9 +162,9 @@ public class RoveCommService : IHostedService
     }
     public bool Send<T>(int dataId, IEnumerable<T> data, string ip, bool reliable = false)
     {
-        if (_newRoveCommServiceIp != "")
+        if (!string.IsNullOrEmpty(_newRoveCommServiceIp))
         {
-            ip = _newRoveCommServiceIp;
+            return Send(dataId, data, _newRoveCommServiceIp, _newRoveCommServicePort, reliable);
         }
         var packet = new RoveCommPacket<T>(dataId, data);
         return reliable ? TCP.Send(packet, ip) : UDP.Send(packet, ip);
