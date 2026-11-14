@@ -157,6 +157,7 @@ public class RoveCommService : IHostedService
             ip = _newRoveCommServiceIp;
             port = _newRoveCommServicePort;
         }
+
         var packet = new RoveCommPacket<T>(dataId, data);
         return reliable ? TCP.Send(packet, ip, port) : UDP.Send(packet, ip, port);
     }
@@ -181,11 +182,27 @@ public class RoveCommService : IHostedService
     /// <returns>True if the packet was sent successfully.</returns>
     public async Task<bool> SendAsync<T>(int dataId, IEnumerable<T> data, string ip, int port, bool reliable = false, CancellationToken cancelToken = default)
     {
+        if (!string.IsNullOrEmpty(_newRoveCommServiceIp))
+        {
+            if (_newRoveCommServicePort is < 1 or > 65535)
+            {
+                throw new ArgumentOutOfRangeException(nameof(_newRoveCommServicePort), "The configured RoveComm port must be between 1 and 65535.");
+            }
+
+            ip = _newRoveCommServiceIp;
+            port = _newRoveCommServicePort;
+        }
+
         var packet = new RoveCommPacket<T>(dataId, data);
         return reliable ? await TCP.SendAsync(packet, ip, port, cancelToken) : await UDP.SendAsync(packet, ip, port, cancelToken);
     }
     public async Task<bool> SendAsync<T>(int dataId, IEnumerable<T> data, string ip, bool reliable = false, CancellationToken cancelToken = default)
     {
+        if (!string.IsNullOrEmpty(_newRoveCommServiceIp))
+        {
+            return await SendAsync(dataId, data, _newRoveCommServiceIp, _newRoveCommServicePort, reliable, cancelToken);
+        }
+
         var packet = new RoveCommPacket<T>(dataId, data);
         return reliable ? await TCP.SendAsync(packet, ip, cancelToken) : await UDP.SendAsync(packet, ip, cancelToken);
     }
@@ -200,10 +217,27 @@ public class RoveCommService : IHostedService
     /// <param name="reliable">Send over TCP if true, send over UDP if false.</param>
     public void SendBG<T>(int dataId, IEnumerable<T> data, string ip, int port)
     {
+        if (!string.IsNullOrEmpty(_newRoveCommServiceIp))
+        {
+            if (_newRoveCommServicePort is < 1 or > 65535)
+            {
+                throw new ArgumentOutOfRangeException(nameof(_newRoveCommServicePort), "The configured RoveComm port must be between 1 and 65535.");
+            }
+
+            ip = _newRoveCommServiceIp;
+            port = _newRoveCommServicePort;
+        }
+
         _ = Task.Run(() => UDP.SendAsync(new RoveCommPacket<T>(dataId, data), ip, port));
     }
     public void SendBG<T>(int dataId, IEnumerable<T> data, string ip)
     {
+        if (!string.IsNullOrEmpty(_newRoveCommServiceIp))
+        {
+            SendBG(dataId, data, _newRoveCommServiceIp, _newRoveCommServicePort);
+            return;
+        }
+
         _ = Task.Run(() => UDP.SendAsync(new RoveCommPacket<T>(dataId, data), ip));
     }
 
