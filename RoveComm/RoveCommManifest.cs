@@ -92,163 +92,284 @@ public static class RoveCommManifest
 
     public static readonly IReadOnlyDictionary<string, RoveCommBoardDesc> Boards = new Dictionary<string, RoveCommBoardDesc>
     {
+        ["Bridge1"] = new RoveCommBoardDesc
+        (
+            ip: "192.168.2.111",
+            commands: new Dictionary<string, RoveCommPacketDesc>
+            {
+                // [0: Disabled, 1: Enabled]
+                ["WatchdogMode"] = new RoveCommPacketDesc
+                (
+                    1000,
+                    1,
+                    RoveCommDataType.UINT8_T
+                ),
+                // [0: Disabled, 1: Enabled]
+                ["DiagnosticsMode"] = new RoveCommPacketDesc
+                (
+                    1001,
+                    1,
+                    RoveCommDataType.UINT8_T
+                )
+            },
+            telemetry: new Dictionary<string, RoveCommPacketDesc>
+            {
+                // [Core, PMS, Drive, Arm, Science] (ping time ms)
+                ["NodePing"] = new RoveCommPacketDesc
+                (
+                    1100,
+                    5,
+                    RoveCommDataType.UINT8_T
+                ),
+                // [Total, Core, PMS, Drive, Arm, Science]
+                ["DroppedPackets"] = new RoveCommPacketDesc
+                (
+                    1101,
+                    6,
+                    RoveCommDataType.UINT16_T
+                ),
+                // [Bandwidth] (0 - 100) -> (0% - 100%)
+                ["CANbusBandwidth"] = new RoveCommPacketDesc
+                (
+                    1102,
+                    1,
+                    RoveCommDataType.FLOAT
+                ),
+                // [Total, Core, PMS, Drive, Arm, Science]
+                ["RXCount"] = new RoveCommPacketDesc
+                (
+                    1103,
+                    6,
+                    RoveCommDataType.UINT32_T
+                ),
+                // [Total, Core, PMS, Drive, Arm, Science]
+                ["TXCount"] = new RoveCommPacketDesc
+                (
+                    1104,
+                    6,
+                    RoveCommDataType.UINT32_T
+                )
+            },
+            error: new Dictionary<string, RoveCommPacketDesc>
+            {
+                // [ErrorCode] (bitmasked error, LSB -> MSB)
+                ["CANbusError"] = new RoveCommPacketDesc
+                (
+                    1200,
+                    1,
+                    RoveCommDataType.UINT16_T
+                )
+            }
+        ),
+        ["Bridge2"] = new RoveCommBoardDesc
+        (
+            ip: "192.168.2.112",
+            commands: new Dictionary<string, RoveCommPacketDesc>
+            {
+                // [0: Disabled, 1: Enabled]
+                ["WatchdogMode"] = new RoveCommPacketDesc
+                (
+                    2000,
+                    1,
+                    RoveCommDataType.UINT8_T
+                ),
+                // [0: Disabled, 1: Enabled]
+                ["DiagnosticsMode"] = new RoveCommPacketDesc
+                (
+                    2001,
+                    1,
+                    RoveCommDataType.UINT8_T
+                )
+            },
+            telemetry: new Dictionary<string, RoveCommPacketDesc>
+            {
+                // [Core, PMS, Drive, Arm, Science] (ping time ms)
+                ["NodePing"] = new RoveCommPacketDesc
+                (
+                    2100,
+                    5,
+                    RoveCommDataType.UINT16_T
+                ),
+                // [Total, Core, PMS, Drive, Arm, Science]
+                ["DroppedPackets"] = new RoveCommPacketDesc
+                (
+                    2101,
+                    6,
+                    RoveCommDataType.UINT32_T
+                ),
+                // [Bandwidth] (0 - 100) -> (0% - 100%)
+                ["CANbusBandwidth"] = new RoveCommPacketDesc
+                (
+                    2102,
+                    1,
+                    RoveCommDataType.FLOAT
+                ),
+                // [Total, Core, PMS, Drive, Arm, Science]
+                ["RXCount"] = new RoveCommPacketDesc
+                (
+                    2103,
+                    6,
+                    RoveCommDataType.UINT32_T
+                ),
+                // [Total, Core, PMS, Drive, Arm, Science]
+                ["TXCount"] = new RoveCommPacketDesc
+                (
+                    2104,
+                    6,
+                    RoveCommDataType.UINT32_T
+                )
+            },
+            error: new Dictionary<string, RoveCommPacketDesc>
+            {
+                // [ErrorCode] (bitmasked error, LSB -> MSB)
+                ["CANbusError"] = new RoveCommPacketDesc
+                (
+                    2200,
+                    1,
+                    RoveCommDataType.UINT16_T
+                )
+            }
+        ),
         ["Core"] = new RoveCommBoardDesc
         (
             ip: "192.168.2.110",
             commands: new Dictionary<string, RoveCommPacketDesc>
             {
-                // [LeftSpeed, RightSpeed] (-1 - 1) -> (-100% - 100%)
-                ["DriveLeftRight"] = new RoveCommPacketDesc
+                // [0: Disabled, 1: Enabled]
+                ["WatchdogMode"] = new RoveCommPacketDesc
                 (
                     3000,
-                    2,
-                    RoveCommDataType.FLOAT
-                ),
-                // [LF, LM, LR, RF, RM, RR] (-1 - 1) -> (-100% - 100%)
-                ["DriveIndividual"] = new RoveCommPacketDesc
-                (
-                    3001,
-                    6,
-                    RoveCommDataType.FLOAT
-                ),
-                // [Enabled]
-                ["WatchdogOverride"] = new RoveCommPacketDesc
-                (
-                    3002,
                     1,
                     RoveCommDataType.UINT8_T
                 ),
-                // [Pan, Tilt] (0 - 180)
-                ["LeftGimbal"] = new RoveCommPacketDesc
+                // [LeftPan, LeftTilt, RightPan, RightTilt, BackPan, BackTilt] (deg)
+                ["GimbalIncrement"] = new RoveCommPacketDesc
+                (
+                    3001,
+                    6,
+                    RoveCommDataType.INT8_T
+                ),
+                // [Speed] (-32768 - 32767) -> (-100% - 100%)
+                ["MastSpeed"] = new RoveCommPacketDesc
+                (
+                    3002,
+                    1,
+                    RoveCommDataType.INT16_T
+                ),
+                // [Speed] (-32768 - 32767) -> (-100% - 100%)
+                ["WinchSpeed"] = new RoveCommPacketDesc
                 (
                     3003,
-                    2,
+                    1,
                     RoveCommDataType.INT16_T
                 ),
-                // [Pan, Tilt] (0 - 180)
-                ["RightGimbal"] = new RoveCommPacketDesc
+                // [Position] (0 - 255)
+                ["GripperServo"] = new RoveCommPacketDesc
                 (
                     3004,
-                    2,
-                    RoveCommDataType.INT16_T
+                    1,
+                    RoveCommDataType.UINT8_T
                 ),
-                // [Pan, Tilt] (0 - 180)
-                ["BackGimbal"] = new RoveCommPacketDesc
+                // [Fan1, Fan2, Fan3] (0 - 255)
+                ["FanSpeed"] = new RoveCommPacketDesc
                 (
                     3005,
-                    2,
-                    RoveCommDataType.INT16_T
+                    3,
+                    RoveCommDataType.UINT8_T
                 ),
-                // [R, G, B] (brightness 0 - 255)
-                ["LEDRGB"] = new RoveCommPacketDesc
+                // [State] (Enum DisplayState)
+                ["BackDisplayState"] = new RoveCommPacketDesc
                 (
                     3006,
+                    1,
+                    RoveCommDataType.UINT8_T
+                ),
+                // [R, G, B] (brightness 0 - 255)
+                ["BackRGB"] = new RoveCommPacketDesc
+                (
+                    3007,
                     3,
                     RoveCommDataType.UINT8_T
                 ),
                 // [Color] (RGBA)
                 ["BackImage"] = new RoveCommPacketDesc
                 (
-                    3007,
+                    3008,
                     256,
                     RoveCommDataType.UINT32_T
+                ),
+                // [Message] (null terminated string)
+                ["BackText"] = new RoveCommPacketDesc
+                (
+                    3009,
+                    256,
+                    RoveCommDataType.CHAR
+                ),
+                // [Mode] (Enum InternalLEDMode)
+                ["InternalMode"] = new RoveCommPacketDesc
+                (
+                    3010,
+                    1,
+                    RoveCommDataType.UINT8_T
                 ),
                 // [R, G, B] (brightness 0 - 255)
                 ["InternalRGB"] = new RoveCommPacketDesc
                 (
-                    3008,
+                    3011,
                     3,
                     RoveCommDataType.UINT8_T
                 ),
                 // [Color] (RGBA)
                 ["InternalImage"] = new RoveCommPacketDesc
                 (
-                    3009,
+                    3012,
                     256,
                     RoveCommDataType.UINT32_T
-                ),
-                // [State] (DisplayState)
-                ["StateDisplay"] = new RoveCommPacketDesc
-                (
-                    3010,
-                    1,
-                    RoveCommDataType.UINT8_T
-                ),
-                // [Brightness] (0 - 255)
-                ["Brightness"] = new RoveCommPacketDesc
-                (
-                    3011,
-                    1,
-                    RoveCommDataType.UINT8_T
-                ),
-                // [Mode] (0: Teleop 1: Autonomy)
-                ["SetWatchdogMode"] = new RoveCommPacketDesc
-                (
-                    3012,
-                    1,
-                    RoveCommDataType.UINT8_T
-                ),
-                // [Message] (null terminated string)
-                ["LEDText"] = new RoveCommPacketDesc
-                (
-                    3013,
-                    256,
-                    RoveCommDataType.CHAR
                 )
             },
             telemetry: new Dictionary<string, RoveCommPacketDesc>
             {
-                // [FL, ML, BL, FR, MR, BR] (-1 - 1) -> (-100% - 100%)
-                ["MotorSpeeds"] = new RoveCommPacketDesc
-                (
-                    3100,
-                    6,
-                    RoveCommDataType.FLOAT
-                ),
-                // [FL, ML, BL, FR, MR, BR] (A)
-                ["MotorCurrents"] = new RoveCommPacketDesc
-                (
-                    3101,
-                    6,
-                    RoveCommDataType.FLOAT
-                ),
-                // [FL, ML, BL, FR, MR, BR] (A battery side)
-                ["VESCCurrents"] = new RoveCommPacketDesc
-                (
-                    3102,
-                    6,
-                    RoveCommDataType.FLOAT
-                ),
-                // [Roll, Pitch] (deg)
-                ["IMUData"] = new RoveCommPacketDesc
-                (
-                    3103,
-                    2,
-                    RoveCommDataType.FLOAT
-                ),
-                // [X, Y, Z] (m/s2)
-                ["AccelerometerData"] = new RoveCommPacketDesc
-                (
-                    3104,
-                    3,
-                    RoveCommDataType.FLOAT
-                ),
-                // [FanSpeed, BoardTemperature, OtherTemperature] (rpm, C, C)
+                // [FanSpeed1, FanSpeed2, FanSpeed3, InternalTemperature] (rpm, rpm, rpm, C)
                 ["Thermal"] = new RoveCommPacketDesc
                 (
-                    3105,
-                    3,
+                    3100,
+                    4,
                     RoveCommDataType.FLOAT
-                )
-            },
-            error: new Dictionary<string, RoveCommPacketDesc>
-            {
-                // [MotorID, FaultCode]
-                ["VESCFault"] = new RoveCommPacketDesc
+                ),
+                // [Mast, Winch] (A, A)
+                ["ActuationMotorCurrent"] = new RoveCommPacketDesc
                 (
-                    3200,
+                    3101,
                     2,
+                    RoveCommDataType.FLOAT
+                ),
+                // [Mast, Winch] (in, in)
+                ["ActuationPosition"] = new RoveCommPacketDesc
+                (
+                    3102,
+                    2,
+                    RoveCommDataType.FLOAT
+                ),
+                // [Mast+, Mast-, Winch+, Winch-] (bitmask triggered, LSB -> MSB)
+                ["ActuationLimitSwitch"] = new RoveCommPacketDesc
+                (
+                    3103,
+                    1,
                     RoveCommDataType.UINT8_T
+                ),
+                // [LeftPan, LeftTilt, RightPan, RightTilt, BackPan, BackTilt] (0 - 360)
+                ["GimbalPosition"] = new RoveCommPacketDesc
+                (
+                    3104,
+                    6,
+                    RoveCommDataType.UINT16_T
+                ),
+                // [Mast, Winch] (ping time ms)
+                ["SMoCoPing"] = new RoveCommPacketDesc
+                (
+                    3105,
+                    2,
+                    RoveCommDataType.UINT16_T
                 )
             }
         ),
@@ -278,21 +399,21 @@ public static class RoveCommManifest
                     0,
                     RoveCommDataType.UINT8_T
                 ),
-                // [Motor, Core, Aux] (bitmask enable)
+                // [Core, Networking, Motors, Aux, Cameras] (bitmask enable, LSB -> MSB)
                 ["EnableBus"] = new RoveCommPacketDesc
                 (
                     4003,
                     1,
                     RoveCommDataType.UINT8_T
                 ),
-                // [Motor, Core, Aux] (bitmask disable)
+                // [Core, Networking, Motors, Aux, Cameras] (bitmask disable, LSB -> MSB)
                 ["DisableBus"] = new RoveCommPacketDesc
                 (
                     4004,
                     1,
                     RoveCommDataType.UINT8_T
                 ),
-                // [Motor, Core, Aux] (bitmask enabled)
+                // [Core, Networking, Motors, Aux, Cameras] (bitmask enabled, LSB -> MSB)
                 ["SetBus"] = new RoveCommPacketDesc
                 (
                     4005,
@@ -302,17 +423,24 @@ public static class RoveCommManifest
             },
             telemetry: new Dictionary<string, RoveCommPacketDesc>
             {
-                // [PackCurrent, AuxCurrent, LowCurrent, NetworkCurrent, RadioM2Current, RadioM9Current, Cell1Voltage, Cell2Voltage, Cell3Voltage, Cell4Voltage, Cell5Voltage, Cell6Voltage] (A, A, A, A, A, A, V, V, V, V, V, V)
-                ["CurrentAndVoltage"] = new RoveCommPacketDesc
+                // [Pack, Core, Networking, Motors, Aux, Cameras] (A, A, A, A, A, A)
+                ["Current"] = new RoveCommPacketDesc
                 (
                     4100,
-                    12,
+                    6,
                     RoveCommDataType.FLOAT
                 ),
-                // [Motor, Core, Aux, RadioM2, RadioM9, Network] (bitmask enabled)
-                ["BusStatus"] = new RoveCommPacketDesc
+                // [Pack, Cell1, Cell2, Cell3, Cell4, Cell5, Cell6] (V, V, V, V, V, V, V)
+                ["Voltage"] = new RoveCommPacketDesc
                 (
                     4101,
+                    7,
+                    RoveCommDataType.FLOAT
+                ),
+                // [Core, Networking, Motors, Aux, Cameras] (bitmask enabled, LSB -> MSB)
+                ["BusStatus"] = new RoveCommPacketDesc
+                (
+                    4102,
                     1,
                     RoveCommDataType.UINT8_T
                 )
@@ -326,14 +454,14 @@ public static class RoveCommManifest
                     0,
                     RoveCommDataType.UINT8_T
                 ),
-                // [C1, C2, C3, C4, C5, C6] (bitmask undervolt) Rover will EStop automatically
+                // [Cell1, Cell2, Cell3, Cell4, Cell5, Cell6] (bitmask undervolt, LSB -> MSB) Rover will EStop automatically
                 ["CellUndervoltage"] = new RoveCommPacketDesc
                 (
                     4201,
                     1,
                     RoveCommDataType.UINT8_T
                 ),
-                // [C1, C2, C3, C4, C5, C6] (bitmask critical) Rover will Suicide automatically
+                // [Cell1, Cell2, Cell3, Cell4, Cell5, Cell6] (bitmask critical, LSB -> MSB) Rover will Suicide automatically
                 ["CellCritical"] = new RoveCommPacketDesc
                 (
                     4202,
@@ -349,35 +477,118 @@ public static class RoveCommManifest
                 )
             }
         ),
-        ["Nav"] = new RoveCommBoardDesc
+        ["Drive"] = new RoveCommBoardDesc
         (
             ip: "192.168.2.104",
             commands: new Dictionary<string, RoveCommPacketDesc>
             {
-
+                // [Timeout] (ms) (0: Disabled)
+                ["WatchdogTimeout"] = new RoveCommPacketDesc
+                (
+                    6000,
+                    1,
+                    RoveCommDataType.UINT16_T
+                ),
+                // [VX, VY, VR] (-1 - 1) -> (-100% - 100%) VX+/-: right/left speed, VY+/-: forward/backward speed, VR+/-: CW/CCW speed
+                ["SwerveDrive"] = new RoveCommPacketDesc
+                (
+                    6001,
+                    3,
+                    RoveCommDataType.FLOAT
+                ),
+                // [LeftSpeed, RightSpeed] (-1 - 1) -> (-100% - 100%)
+                ["TankDrive"] = new RoveCommPacketDesc
+                (
+                    6002,
+                    2,
+                    RoveCommDataType.FLOAT
+                )
             },
             telemetry: new Dictionary<string, RoveCommPacketDesc>
             {
-                // [Lat, Lon, Alt, HorizontalAccuracy, VerticalAccuracy, HeadingAccuracy, FixType, IsDifferential] (deg, deg, m, m, m, deg, ublox_navpvt fix type http://docs.ros.org/en/noetic/api/ublox_msgs/html/msg/NavPVT.html, bool)
+                // [Lat, Lon, Alt, HorizontalAccuracy, VerticalAccuracy, HeadingAccuracy] (deg, deg, m, m, m, deg)
                 ["GPSLatLonAlt"] = new RoveCommPacketDesc
                 (
                     6100,
-                    8,
+                    6,
                     RoveCommDataType.DOUBLE
                 ),
                 // [Heading] (0 - 360)
-                ["CompassData"] = new RoveCommPacketDesc
+                ["CompassHeading"] = new RoveCommPacketDesc
                 (
-                    6102,
+                    6101,
                     1,
                     RoveCommDataType.FLOAT
                 ),
                 // [Satellites]
-                ["SatelliteCountData"] = new RoveCommPacketDesc
+                ["SatelliteCount"] = new RoveCommPacketDesc
                 (
-                    6103,
+                    6102,
                     1,
                     RoveCommDataType.UINT8_T
+                ),
+                // [FL, FR, BL, BR] (-1 - 1) -> (-100% - 100%)
+                ["WheelSpeed"] = new RoveCommPacketDesc
+                (
+                    6103,
+                    4,
+                    RoveCommDataType.FLOAT
+                ),
+                // [FL, FR, BL, BR] (deg, deg, deg, deg)
+                ["WheelPosition"] = new RoveCommPacketDesc
+                (
+                    6104,
+                    4,
+                    RoveCommDataType.FLOAT
+                ),
+                // [FL, FR, BL, BR] (deg, deg, deg, deg)
+                ["WheelTarget"] = new RoveCommPacketDesc
+                (
+                    6105,
+                    4,
+                    RoveCommDataType.FLOAT
+                ),
+                // [FL, FR, BL, BR] (bitmask depressed, LSB -> MSB)
+                ["LimitSwitch"] = new RoveCommPacketDesc
+                (
+                    6106,
+                    1,
+                    RoveCommDataType.UINT8_T
+                ),
+                // [FLW, FLT, FRW, FRT, BLW, BLT, BRW, BRT] (A, A, A, A, A, A, A, A)
+                ["MotorCurrent"] = new RoveCommPacketDesc
+                (
+                    6107,
+                    8,
+                    RoveCommDataType.FLOAT
+                ),
+                // [FLW, FLT, FRW, FRT, BLW, BLT, BRW, BRT] (A, A, A, A, A, A, A, A)
+                ["VESCCurrent"] = new RoveCommPacketDesc
+                (
+                    6108,
+                    8,
+                    RoveCommDataType.FLOAT
+                ),
+                // [Roll, Pitch] (deg)
+                ["IMUData"] = new RoveCommPacketDesc
+                (
+                    6109,
+                    2,
+                    RoveCommDataType.FLOAT
+                ),
+                // [X, Y, Z] (m/s2)
+                ["AccelerometerData"] = new RoveCommPacketDesc
+                (
+                    6110,
+                    3,
+                    RoveCommDataType.FLOAT
+                ),
+                // [Speed] (m/s)
+                ["GPSVelocity"] = new RoveCommPacketDesc
+                (
+                    6111,
+                    1,
+                    RoveCommDataType.FLOAT
                 )
             },
             error: new Dictionary<string, RoveCommPacketDesc>
@@ -388,6 +599,13 @@ public static class RoveCommManifest
                     6200,
                     0,
                     RoveCommDataType.UINT8_T
+                ),
+                // [MotorID, VESCFaultCode]
+                ["VESCFault"] = new RoveCommPacketDesc
+                (
+                    6201,
+                    2,
+                    RoveCommDataType.UINT8_T
                 )
             }
         ),
@@ -396,39 +614,39 @@ public static class RoveCommManifest
             ip: "192.168.100.101",
             commands: new Dictionary<string, RoveCommPacketDesc>
             {
-                // [Speed] (-1000 - 1000) -> (-100% - 100%)
-                ["OpenLoop"] = new RoveCommPacketDesc
+                // [0: Disabled, 1: Enabled]
+                ["WatchdogMode"] = new RoveCommPacketDesc
                 (
                     7000,
+                    1,
+                    RoveCommDataType.UINT8_T
+                ),
+                // [Speed] (-32768 - 32767) -> (-100% - 100%)
+                ["StackSpeed"] = new RoveCommPacketDesc
+                (
+                    7001,
                     1,
                     RoveCommDataType.INT16_T
                 ),
                 // [Heading] (0 - 360)
-                ["SetAngleTarget"] = new RoveCommPacketDesc
+                ["StackTargetAngle"] = new RoveCommPacketDesc
                 (
-                    7001,
+                    7002,
                     1,
                     RoveCommDataType.FLOAT
                 ),
-                // [Rover Lat, Rover Lon, Basestation Lat, Basestation Lon] (-90 - 90, -180 - 180, -90 - 90, -180 - 180)
-                ["SetGPSTarget"] = new RoveCommPacketDesc
-                (
-                    7002,
-                    4,
-                    RoveCommDataType.DOUBLE
-                ),
-                // [Enabled]
-                ["WatchdogOverride"] = new RoveCommPacketDesc
+                // [RoverLat, RoverLon, BasestationLat, BasestationLon] (-90 - 90, -180 - 180, -90 - 90, -180 - 180)
+                ["StackGPSTarget"] = new RoveCommPacketDesc
                 (
                     7003,
-                    1,
-                    RoveCommDataType.UINT8_T
+                    4,
+                    RoveCommDataType.FLOAT
                 )
             },
             telemetry: new Dictionary<string, RoveCommPacketDesc>
             {
                 // [Heading] (0 - 360)
-                ["CompassAngle"] = new RoveCommPacketDesc
+                ["CompassHeading"] = new RoveCommPacketDesc
                 (
                     7100,
                     1,
@@ -441,169 +659,148 @@ public static class RoveCommManifest
             ip: "192.168.2.107",
             commands: new Dictionary<string, RoveCommPacketDesc>
             {
-                // [X, J2, J3, J4, J5, J6] (-32768 - 32767) -> (-100% - 100%)
-                ["OpenLoop"] = new RoveCommPacketDesc
+                // [0: Disabled, 1: Enabled]
+                ["WatchdogMode"] = new RoveCommPacketDesc
                 (
                     8000,
-                    6,
-                    RoveCommDataType.INT16_T
+                    1,
+                    RoveCommDataType.UINT8_T
                 ),
-                // [X, J2, J3, J4, J5, J6] (in, deg, deg, deg, deg, deg)
-                ["TargetAngle"] = new RoveCommPacketDesc
+                // [J1, J2, J3, J4, J5] (-32768 - 32767) -> (-100% - 100%)
+                ["JointSpeed"] = new RoveCommPacketDesc
                 (
                     8001,
-                    6,
-                    RoveCommDataType.FLOAT
+                    5,
+                    RoveCommDataType.INT16_T
                 ),
-                // [X, J2, J3, J4, J5, J6] (in, deg, deg, deg, deg, deg)
-                ["TargetAngleIncrement"] = new RoveCommPacketDesc
+                // [Speed] (-32768 - 32767) -> (-100% - 100%)
+                ["GripperSpeed"] = new RoveCommPacketDesc
                 (
                     8002,
-                    6,
-                    RoveCommDataType.FLOAT
-                ),
-                // [Gripper] (-32768 - 32767) -> (-100% - 100%)
-                ["GripperOpenLoop"] = new RoveCommPacketDesc
-                (
-                    8003,
                     1,
                     RoveCommDataType.INT16_T
                 ),
-                // [X, Y, Z, J4, J5, J6] (in, in, in, deg, deg, deg)
-                ["IKPosition"] = new RoveCommPacketDesc
+                // [J1, J2, J3, J4, J5] (in, deg, deg, deg, deg)
+                ["JointTarget"] = new RoveCommPacketDesc
+                (
+                    8003,
+                    5,
+                    RoveCommDataType.FLOAT
+                ),
+                // [J1, J2, J3, J4, J5] (in, deg, deg, deg, deg)
+                ["JointTargetIncrement"] = new RoveCommPacketDesc
                 (
                     8004,
-                    6,
+                    5,
                     RoveCommDataType.FLOAT
                 ),
-                // [X, Y, Z, J4, J5, J6] (in, in, in, deg, deg, deg)
-                ["IKWristIncrement"] = new RoveCommPacketDesc
+                // [X, Y, Z, Pitch, Roll] (in, in, in, deg, deg)
+                ["IKPosition"] = new RoveCommPacketDesc
                 (
                     8005,
-                    6,
+                    5,
                     RoveCommDataType.FLOAT
                 ),
-                // [TX, TY, TZ, RX, RY, RZ] (in, in, in, deg, deg, deg)
-                ["IKWorldIncrement"] = new RoveCommPacketDesc
+                // [X, Y, Z, Pitch, Roll] (in, in, in, deg, deg)
+                ["IKPositionIncrement"] = new RoveCommPacketDesc
                 (
                     8006,
-                    6,
+                    5,
                     RoveCommDataType.FLOAT
                 ),
-                // [Enabled]
+                // [0: Disabled, 1: Enabled]
                 ["Laser"] = new RoveCommPacketDesc
                 (
                     8007,
                     1,
                     RoveCommDataType.UINT8_T
                 ),
-                // [Position] (0 - 180)
+                // [Position] (0 - 255)
                 ["LinearServo"] = new RoveCommPacketDesc
                 (
                     8008,
                     1,
                     RoveCommDataType.UINT8_T
                 ),
-                // [Position] (0 - 180)
+                // [Position] (0 - 255)
                 ["Cache"] = new RoveCommPacketDesc
                 (
                     8009,
                     1,
                     RoveCommDataType.UINT8_T
                 ),
-                // [Enabled]
-                ["WatchdogOverride"] = new RoveCommPacketDesc
+                // [J1+, J1-, J2+, J2-, J3+, J3-, J4+, J4-] (bitmask override enabled, LSB -> MSB)
+                ["LimitSwitchOverride"] = new RoveCommPacketDesc
                 (
                     8010,
                     1,
                     RoveCommDataType.UINT8_T
                 ),
-                // [X+, X-, J2+, J2-, J3+, J3-, J4+, J4-, J5+, J5-] (bitmask override enabled)
-                ["LimitSwitchOverride"] = new RoveCommPacketDesc
+                // [J1+, J1-, J2+, J2-, J3+, J3-, J4+, J4-] (bitmask override enabled, LSB -> MSB)
+                ["SoftLimitOverride"] = new RoveCommPacketDesc
                 (
                     8011,
                     1,
-                    RoveCommDataType.UINT16_T
+                    RoveCommDataType.UINT8_T
                 ),
-                // [X, J2, J3, J4, J5, J6] (bitmask override enabled)
+                // [J1, J2, J3, J4, J5] (bitmask override enabled, LSB -> MSB)
                 ["ClosedLoopOverride"] = new RoveCommPacketDesc
                 (
                     8012,
                     1,
                     RoveCommDataType.UINT8_T
                 ),
-                // [X, Roll] (bitmask start calibration)
-                ["CalibrateEncoder"] = new RoveCommPacketDesc
+                // [J1, J5] (bitmask start calibration, LSB -> MSB)
+                ["CalibrateJoint"] = new RoveCommPacketDesc
                 (
                     8013,
                     1,
                     RoveCommDataType.UINT8_T
                 ),
-                // [X+, X-, J2+, J2-, J3+, J3-, J4+, J4-, J5+, J5-] (bitmask override enabled)
-                ["SoftLimitOverride"] = new RoveCommPacketDesc
+                // [Gimbal1Pan, Gimbal1Tilt, Gimbal2Pan, Gimbal2Tilt] (deg)
+                ["GimbalIncrement"] = new RoveCommPacketDesc
                 (
                     8014,
-                    1,
-                    RoveCommDataType.UINT16_T
-                ),
-                // [Pan, Tilt] (0 - 180)
-                ["ArmGimbal1"] = new RoveCommPacketDesc
-                (
-                    8015,
-                    2,
-                    RoveCommDataType.INT16_T
-                ),
-                // [Pan, Tilt] (0 - 180)
-                ["ArmGimbal2"] = new RoveCommPacketDesc
-                (
-                    8016,
-                    2,
-                    RoveCommDataType.INT16_T
-                ),
-                // [TX, TY, TZ, RX, RY, RZ] (in, in, in, deg, deg, deg)
-                ["IKToolIncrement"] = new RoveCommPacketDesc
-                (
-                    8017,
-                    6,
-                    RoveCommDataType.FLOAT
+                    4,
+                    RoveCommDataType.INT8_T
                 )
             },
             telemetry: new Dictionary<string, RoveCommPacketDesc>
             {
-                // [X, J2, J3, J4, J5, J6, GX, GY, GZ] (in, deg, deg, deg, deg, deg, in, in, in)
-                ["Position"] = new RoveCommPacketDesc
+                // [J1, J2, J3, J4, J5, J4toGround] (in, deg, deg, deg, deg, deg)
+                ["JointPosition"] = new RoveCommPacketDesc
                 (
                     8100,
-                    9,
+                    6,
                     RoveCommDataType.FLOAT
                 ),
-                // [X+, X-, J2+, J2-, J3+, J3-, J4+, J4-, J5+, J5-] (bitmask depressed)
-                ["LimitSwitch"] = new RoveCommPacketDesc
+                // [J1, J2, J3, J4, J5] (in, deg, deg, deg, deg)
+                ["JointTarget"] = new RoveCommPacketDesc
                 (
                     8101,
-                    1,
-                    RoveCommDataType.UINT16_T
+                    5,
+                    RoveCommDataType.FLOAT
                 ),
-                // [X+, X-, J2+, J2-, J3+, J3-, J4+, J4-, J5+, J5-] (bitmask triggered)
-                ["SoftLimit"] = new RoveCommPacketDesc
+                // [J1+, J1-, J2+, J2-, J3+, J3-, J4+, J4-] (bitmask depressed, LSB -> MSB)
+                ["LimitSwitch"] = new RoveCommPacketDesc
                 (
                     8102,
                     1,
-                    RoveCommDataType.UINT16_T
+                    RoveCommDataType.UINT8_T
                 ),
-                // [X, J2, J3, J4, J5, J6, G] (ping time ms)
-                ["SMOCOPing"] = new RoveCommPacketDesc
+                // [J1+, J1-, J2+, J2-, J3+, J3-, J4+, J4-] (bitmask triggered, LSB -> MSB)
+                ["SoftLimit"] = new RoveCommPacketDesc
                 (
                     8103,
-                    7,
-                    RoveCommDataType.UINT16_T
+                    1,
+                    RoveCommDataType.UINT8_T
                 ),
-                // [X, J2, J3, J4, J5, J6] (in, deg, deg, deg, deg, deg)
-                ["Target"] = new RoveCommPacketDesc
+                // [J1, J2, J3, J4, J5, Gripper] (ping time ms)
+                ["SMoCoPing"] = new RoveCommPacketDesc
                 (
                     8104,
                     6,
-                    RoveCommDataType.FLOAT
+                    RoveCommDataType.UINT16_T
                 )
             },
             error: new Dictionary<string, RoveCommPacketDesc>
@@ -611,85 +808,113 @@ public static class RoveCommManifest
 
             }
         ),
-        ["Auger"] = new RoveCommBoardDesc
+        ["Science"] = new RoveCommBoardDesc
         (
             ip: "192.168.2.108",
             commands: new Dictionary<string, RoveCommPacketDesc>
             {
-                // [Speed] (-32768 - 32767) -> (-100% - 100%)
-                ["AugerAxis"] = new RoveCommPacketDesc
+                // [0: Disabled, 1: Enabled]
+                ["WatchdogMode"] = new RoveCommPacketDesc
                 (
                     9000,
                     1,
-                    RoveCommDataType.INT16_T
+                    RoveCommDataType.UINT8_T
                 ),
-                // [AugerAxis+, AugerAxis-] (bitmask override enabled)
-                ["LimitSwitchOverride"] = new RoveCommPacketDesc
+                // [ScienceGantry, AugerGantry] (-32768 - 32767) -> (-100% - 100%)
+                ["GantrySpeed"] = new RoveCommPacketDesc
                 (
                     9001,
+                    2,
+                    RoveCommDataType.INT16_T
+                ),
+                // [ScienceGantry+, ScienceGantry-, AugerGantry+, AugerGantry-] (bitmask override enabled, LSB -> MSB)
+                ["LimitSwitchOverride"] = new RoveCommPacketDesc
+                (
+                    9002,
                     1,
                     RoveCommDataType.UINT8_T
                 ),
-                // Request calibration of the AugerAxis encoder
-                ["CalibrateEncoder"] = new RoveCommPacketDesc
-                (
-                    9002,
-                    0,
-                    RoveCommDataType.UINT8_T
-                ),
-                // [Speed] (-1000 - 1000) -> (-100% - 100%)
-                ["Auger"] = new RoveCommPacketDesc
+                // [ScienceGantry, AugerGantry] (bitmask start calibration, LSB -> MSB)
+                ["CalibrateGantry"] = new RoveCommPacketDesc
                 (
                     9003,
                     1,
-                    RoveCommDataType.INT16_T
+                    RoveCommDataType.UINT8_T
                 ),
-                // [Enabled]
-                ["WatchdogOverride"] = new RoveCommPacketDesc
+                // [Speed] (-32768 - 32767) -> (-100% - 100%)
+                ["AugerSpeed"] = new RoveCommPacketDesc
                 (
                     9004,
                     1,
-                    RoveCommDataType.UINT8_T
+                    RoveCommDataType.INT16_T
                 ),
-                // [White, 365, 405, 500] (brightness 0 - 255)
-                ["LED"] = new RoveCommPacketDesc
+                // [State] (Enum AFLEDState)
+                ["AutoFluorescenceLED"] = new RoveCommPacketDesc
                 (
                     9005,
-                    4,
+                    1,
                     RoveCommDataType.UINT8_T
                 ),
-                // [AFFilters, SoilTrapdoor] (0 - 180)
-                ["AugerServo"] = new RoveCommPacketDesc
+                // [Servo1, Servo2] (0 - 255)
+                ["SoilDistributionServoPosition"] = new RoveCommPacketDesc
                 (
                     9006,
                     2,
-                    RoveCommDataType.INT16_T
+                    RoveCommDataType.UINT8_T
                 ),
-                // [Pan, Tilt] (0 - 180)
-                ["AugerGimbal"] = new RoveCommPacketDesc
+                // [Servo1, Servo2] (0 - 255)
+                ["ChemicalWashServoPosition"] = new RoveCommPacketDesc
                 (
                     9007,
                     2,
-                    RoveCommDataType.INT16_T
+                    RoveCommDataType.UINT8_T
+                ),
+                // [Pan, Tilt] (deg)
+                ["GimbalIncrement"] = new RoveCommPacketDesc
+                (
+                    9008,
+                    2,
+                    RoveCommDataType.INT8_T
+                ),
+                // [0: None, 1: Amp1, 2: Amp2, 3: Amp3]
+                ["UVVisAmplification"] = new RoveCommPacketDesc
+                (
+                    9009,
+                    1,
+                    RoveCommDataType.UINT8_T
+                ),
+                // [0: Disabled, 1: Enabled]
+                ["UVVisLEDMode"] = new RoveCommPacketDesc
+                (
+                    9010,
+                    1,
+                    RoveCommDataType.UINT8_T
+                ),
+                // Request UV Vis reading of chemical absorbance
+                ["UVVisReadingRequest"] = new RoveCommPacketDesc
+                (
+                    9011,
+                    0,
+                    RoveCommDataType.UINT8_T
                 )
             },
             telemetry: new Dictionary<string, RoveCommPacketDesc>
             {
-                // [AugerAxis] (in)
+                // [ScienceGantry, AugerGantry] (in, in)
                 ["Position"] = new RoveCommPacketDesc
                 (
                     9100,
-                    1,
+                    2,
                     RoveCommDataType.FLOAT
                 ),
-                // [AugerSpeed] (rpm)
+                // [Speed] (rpm)
                 ["AugerSpeed"] = new RoveCommPacketDesc
                 (
                     9101,
                     1,
                     RoveCommDataType.FLOAT
                 ),
-                // [AugerAxis+, AugerAxis-] (bitmask depressed)
+                // [ScienceGantry+, ScienceGantry-, AugerGantry+, AugerGantry-] (bitmask depressed, LSB -> MSB)
                 ["LimitSwitch"] = new RoveCommPacketDesc
                 (
                     9102,
@@ -697,32 +922,32 @@ public static class RoveCommManifest
                     RoveCommDataType.UINT8_T
                 ),
                 // [Temperature, Humidity] (C, relative %)
-                ["Environmental"] = new RoveCommPacketDesc
+                ["SensorHubs"] = new RoveCommPacketDesc
                 (
                     9103,
                     2,
                     RoveCommDataType.FLOAT
                 ),
-                // [AugerCurrent] (A)
-                ["AugerCurrent"] = new RoveCommPacketDesc
+                // [Absorption] (0 - 65535) -> (0% - 100%)
+                ["UVVisReading"] = new RoveCommPacketDesc
                 (
                     9104,
                     1,
-                    RoveCommDataType.FLOAT
+                    RoveCommDataType.UINT16_T
                 ),
-                // [AugerAxis] (ping time ms)
-                ["SMOCOPing"] = new RoveCommPacketDesc
+                // [Current] (A)
+                ["AugerCurrent"] = new RoveCommPacketDesc
                 (
                     9105,
                     1,
-                    RoveCommDataType.UINT16_T
+                    RoveCommDataType.FLOAT
                 ),
-                // [LEDTimer] (ms)
-                ["LEDStatus"] = new RoveCommPacketDesc
+                // [ScienceGantry, AugerGantry] (ping time ms)
+                ["SMoCoPing"] = new RoveCommPacketDesc
                 (
                     9106,
-                    1,
-                    RoveCommDataType.INT32_T
+                    2,
+                    RoveCommDataType.UINT16_T
                 )
             }
         ),
@@ -814,6 +1039,20 @@ public static class RoveCommManifest
                     11011,
                     1,
                     RoveCommDataType.UINT8_T
+                ),
+                // [Motor Power] (-1.0 - 1.0)
+                ["DriveClawAxis"] = new RoveCommPacketDesc
+                (
+                    11012,
+                    1,
+                    RoveCommDataType.FLOAT
+                ),
+                // [Motor Power] (-1.0 - 1.0)
+                ["DriveClawEndEffector"] = new RoveCommPacketDesc
+                (
+                    11013,
+                    1,
+                    RoveCommDataType.FLOAT
                 )
             },
             telemetry: new Dictionary<string, RoveCommPacketDesc>
@@ -1025,61 +1264,33 @@ public static class RoveCommManifest
                     1,
                     RoveCommDataType.UINT8_T
                 ),
-                // [Camera, Action] (id, 0: Shutdown 1: Startup 2: Restart)
-                ["ToggleStream"] = new RoveCommPacketDesc
+                // [Camera]
+                ["TakePano"] = new RoveCommPacketDesc
                 (
                     14001,
-                    2,
+                    1,
                     RoveCommDataType.UINT8_T
                 ),
-                // [Camera, Brightness] (id, 0 - 255)
-                ["AdjustBrightness"] = new RoveCommPacketDesc
+                // [Camera, Action] (id, 0: Shutdown 1: Startup 2: Restart)
+                ["ToggleStream"] = new RoveCommPacketDesc
                 (
                     14002,
                     2,
                     RoveCommDataType.UINT8_T
                 ),
-                // [Camera, Contrast] (id, 0 - 255)
-                ["AdjustContrast"] = new RoveCommPacketDesc
+                // [Arguments] (0x1f delimited, 0x00 terminated list with maximum length of 16383 characters for RPi-Camera/config.toml/ffmpeg_arguments, first byte is camera index. See RPI-Camera/config.toml for substitutions)
+                ["SetStreamBinaryArguments"] = new RoveCommPacketDesc
                 (
-                    14003,
-                    2,
-                    RoveCommDataType.UINT8_T
+                    14011,
+                    16384,
+                    RoveCommDataType.CHAR
                 ),
-                // [Camera, Saturation] (id, 0 - 255)
-                ["AdjustSaturation"] = new RoveCommPacketDesc
+                // [Arguments] (0x1f delimited, 0x00 terminated list with maximum length of 16383 characters for RPi-Camera/config.toml/picture_arguments, first byte is camera index. See RPI-Camera/config.toml for substitutions)
+                ["SetPictureArguments"] = new RoveCommPacketDesc
                 (
-                    14004,
-                    2,
-                    RoveCommDataType.UINT8_T
-                ),
-                // [Camera, Hue] (id, 0 - 255)
-                ["AdjustHue"] = new RoveCommPacketDesc
-                (
-                    14005,
-                    2,
-                    RoveCommDataType.UINT8_T
-                ),
-                // [Camera, Temperature]
-                ["SetWhiteBalance"] = new RoveCommPacketDesc
-                (
-                    14008,
-                    2,
-                    RoveCommDataType.UINT8_T
-                ),
-                // [Camera, BacklightContrast]
-                ["AdjustBacklightContrast"] = new RoveCommPacketDesc
-                (
-                    14009,
-                    2,
-                    RoveCommDataType.UINT8_T
-                ),
-                // [Camera, Exposure]
-                ["SetExposure"] = new RoveCommPacketDesc
-                (
-                    14010,
-                    2,
-                    RoveCommDataType.INT32_T
+                    14012,
+                    16384,
+                    RoveCommDataType.CHAR
                 )
             },
             telemetry: new Dictionary<string, RoveCommPacketDesc>
@@ -1117,132 +1328,6 @@ public static class RoveCommManifest
                 )
             }
         ),
-        ["Raman"] = new RoveCommBoardDesc
-        (
-            ip: "192.168.3.105",
-            commands: new Dictionary<string, RoveCommPacketDesc>
-            {
-                // [Speed] (-32768 - 32767) -> (-100% - 100%)
-                ["InstrumentsAxis"] = new RoveCommPacketDesc
-                (
-                    16000,
-                    1,
-                    RoveCommDataType.INT16_T
-                ),
-                // [InstrumentsAxis+, InstrumentsAxis-] (bitmask override enabled)
-                ["LimitSwitchOverride"] = new RoveCommPacketDesc
-                (
-                    16001,
-                    1,
-                    RoveCommDataType.UINT8_T
-                ),
-                // Request calibration of the InstrumentsAxis encoder
-                ["CalibrateEncoder"] = new RoveCommPacketDesc
-                (
-                    16002,
-                    0,
-                    RoveCommDataType.UINT8_T
-                ),
-                // [Enabled]
-                ["WatchdogOverride"] = new RoveCommPacketDesc
-                (
-                    16003,
-                    1,
-                    RoveCommDataType.UINT8_T
-                ),
-                // [Enabled]
-                ["Laser"] = new RoveCommPacketDesc
-                (
-                    16004,
-                    1,
-                    RoveCommDataType.UINT8_T
-                ),
-                // [Integration Time, Sample Count] (ms, n)
-                ["RequestRamanReading"] = new RoveCommPacketDesc
-                (
-                    16005,
-                    2,
-                    RoveCommDataType.UINT32_T
-                )
-            },
-            telemetry: new Dictionary<string, RoveCommPacketDesc>
-            {
-                // [InstrumentsAxis, TOF] (mm, mm)
-                ["Position"] = new RoveCommPacketDesc
-                (
-                    16100,
-                    2,
-                    RoveCommDataType.FLOAT
-                ),
-                // [InstrumentsAxis+, InstrumentsAxis-] (bitmask depressed)
-                ["LimitSwitch"] = new RoveCommPacketDesc
-                (
-                    16101,
-                    1,
-                    RoveCommDataType.UINT8_T
-                ),
-                // Raman CCD elements 0-511
-                ["RamanReading_Part1"] = new RoveCommPacketDesc
-                (
-                    16102,
-                    512,
-                    RoveCommDataType.UINT16_T
-                ),
-                // Raman CCD elements 512-1023
-                ["RamanReading_Part2"] = new RoveCommPacketDesc
-                (
-                    16103,
-                    512,
-                    RoveCommDataType.UINT16_T
-                ),
-                // Raman CCD elements 1024-1535
-                ["RamanReading_Part3"] = new RoveCommPacketDesc
-                (
-                    16104,
-                    512,
-                    RoveCommDataType.UINT16_T
-                ),
-                // Raman CCD elements 1536-2047
-                ["RamanReading_Part4"] = new RoveCommPacketDesc
-                (
-                    16105,
-                    512,
-                    RoveCommDataType.UINT16_T
-                ),
-                // Raman CCD elements 2048-2559
-                ["RamanReading_Part5"] = new RoveCommPacketDesc
-                (
-                    16106,
-                    512,
-                    RoveCommDataType.UINT16_T
-                ),
-                // [InstrumentsAxis] (ping time ms)
-                ["SMOCOPing"] = new RoveCommPacketDesc
-                (
-                    16107,
-                    1,
-                    RoveCommDataType.UINT16_T
-                )
-            }
-        ),
-        ["DroneGPS"] = new RoveCommBoardDesc
-        (
-            ip: "192.168.100.102",
-            commands: new Dictionary<string, RoveCommPacketDesc>
-            {
-
-            },
-            telemetry: new Dictionary<string, RoveCommPacketDesc>
-            {
-                // [Lat, Lon, Alt, HorizontalAccuracy, VerticalAccuracy, HeadingAccuracy, FixType, Heading, Satellites] (deg, deg, m, m, m, deg, Ardupilot GPS fix type https://mavlink.io/en/messages/common.html#GPS_FIX_TYPE, 0 - 360, Satellite number)
-                ["DronePose"] = new RoveCommPacketDesc
-                (
-                    17100,
-                    9,
-                    RoveCommDataType.DOUBLE
-                )
-            }
-        ),
         ["RoveSoSimulator"] = new RoveCommBoardDesc
         (
             ip: "127.0.0.1",
@@ -1255,7 +1340,7 @@ public static class RoveCommManifest
                 // [Accel X, Accel Y, Accel Z, Gyro X, Gyro Y, Gyro Z, Quat X, Quat Y, Quat Z, Quat W]
                 ["IMU"] = new RoveCommPacketDesc
                 (
-                    99100,
+                    18100,
                     10,
                     RoveCommDataType.DOUBLE
                 )
