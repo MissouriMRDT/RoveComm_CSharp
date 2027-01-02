@@ -681,7 +681,7 @@ public static class RoveCommManifest
                     RoveCommDataType.INT16_T
                 ),
                 // [J1, J2, J3, J4, J5] (in, deg, deg, deg, deg)
-                ["JointTarget"] = new RoveCommPacketDesc
+                ["SetJointTarget"] = new RoveCommPacketDesc
                 (
                     8003,
                     5,
@@ -842,14 +842,14 @@ public static class RoveCommManifest
                     RoveCommDataType.UINT8_T
                 ),
                 // [Speed] (-32768 - 32767) -> (-100% - 100%)
-                ["AugerSpeed"] = new RoveCommPacketDesc
+                ["SetAugerSpeed"] = new RoveCommPacketDesc
                 (
                     9004,
                     1,
                     RoveCommDataType.INT16_T
                 ),
                 // [State] (Enum AFLEDState)
-                ["AutoFluorescenceLED"] = new RoveCommPacketDesc
+                ["AutofluorescenceLED"] = new RoveCommPacketDesc
                 (
                     9005,
                     1,
@@ -1053,6 +1053,13 @@ public static class RoveCommManifest
                     11013,
                     1,
                     RoveCommDataType.FLOAT
+                ),
+                // Boot Autonomy binary
+                ["BootAutonomy"] = new RoveCommPacketDesc
+                (
+                    11014,
+                    1,
+                    RoveCommDataType.UINT8_T
                 )
             },
             telemetry: new Dictionary<string, RoveCommPacketDesc>

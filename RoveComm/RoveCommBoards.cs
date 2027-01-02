@@ -923,7 +923,7 @@ namespace RoveComm.Boards
         /// <param name="J3"></param>
         /// <param name="J4"></param>
         /// <param name="J5"></param>
-        public void JointTarget(float J1, float J2, float J3, float J4, float J5)
+        public void SetJointTarget(float J1, float J2, float J3, float J4, float J5)
         {
             _service.SendBG(8003, [J1, J2, J3, J4, J5], _ip);
         }
@@ -1148,7 +1148,7 @@ namespace RoveComm.Boards
         /// [Speed] (-32768 - 32767) -> (-100% - 100%)
         /// </summary>
         /// <param name="Speed"></param>
-        public void AugerSpeed(short Speed)
+        public void SetAugerSpeed(short Speed)
         {
             _service.SendBG(9004, [Speed], _ip);
         }
@@ -1157,7 +1157,7 @@ namespace RoveComm.Boards
         /// [State] (Enum AFLEDState)
         /// </summary>
         /// <param name="State"></param>
-        public void AutoFluorescenceLED(byte State)
+        public void AutofluorescenceLED(byte State)
         {
             _service.SendBG(9005, [State], _ip);
         }
@@ -1425,6 +1425,15 @@ namespace RoveComm.Boards
         public void DriveClawEndEffector(float MotorPower)
         {
             _service.SendBG(11013, [MotorPower], _ip);
+        }
+
+        /// <summary>
+        /// Boot Autonomy binary
+        /// </summary>
+        /// <param name="Data0"></param>
+        public void BootAutonomy(byte Data0)
+        {
+            _service.SendBG(11014, [Data0], _ip);
         }
 
         public byte CurrentState { get => _service.UDP._telemetryUInt8[11100][0]; }
